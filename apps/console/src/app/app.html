@@ -1,0 +1,150 @@
+<header>
+  <h1>tuplegate</h1>
+  @if (stores().length) {
+    <label>
+      Store
+      <select [ngModel]="store()" (ngModelChange)="store.set($event)">
+        @for (id of stores(); track id) {
+          <option [value]="id">{{ id }}</option>
+        }
+      </select>
+    </label>
+    <span class="status" [class.live]="connected()">{{ connected() ? 'Live' : 'Offline' }}</span>
+  }
+  <form class="key" (ngSubmit)="api.setKey(newKey)">
+    <label>
+      API key
+      <input type="password" name="key" autocomplete="off" [(ngModel)]="newKey" />
+    </label>
+    <button>Connect</button>
+  </form>
+</header>
+
+@if (message()) {
+  <pre class="message" role="alert">{{ message() }}</pre>
+}
+@if (store()) {
+  <main>
+    <section class="check">
+      <h2>Check access</h2>
+      <form (ngSubmit)="attempt(runCheck)">
+        <label>
+          Subject
+          <input
+            name="subject"
+            placeholder="user:ann"
+            [ngModel]="subject()"
+            (ngModelChange)="subject.set($event)"
+          />
+        </label>
+        <label>
+          Permission
+          <input
+            name="target"
+            placeholder="document:rfc-1#view"
+            [ngModel]="target()"
+            (ngModelChange)="target.set($event)"
+          />
+        </label>
+        <button class="primary" [disabled]="!subject() || !target()">Check</button>
+      </form>
+      @if (result(); as r) {
+        <p class="verdict" [class.yes]="r.allowed">
+          {{ r.allowed ? 'Allowed' : 'Denied' }}
+          <small>{{ r.stats.nodes }} sets read in {{ r.stats.waves }} rounds</small>
+        </p>
+        <div class="scroll"><tg-trace [node]="r.trace" /></div>
+      } @else {
+        <p class="hint">The full derivation appears here, and updates as relationships change.</p>
+      }
+    </section>
+
+    <section>
+      <div class="heading">
+        <h2>Relationships</h2>
+        <select
+          aria-label="Object type"
+          [ngModel]="objectType()"
+          (ngModelChange)="objectType.set($event)"
+        >
+          @for (type of objectTypes(); track type) {
+            <option [value]="type">{{ type }}</option>
+          }
+        </select>
+      </div>
+      <form class="add" (ngSubmit)="attempt(add)">
+        <input
+          name="relationship"
+          aria-label="New relationship"
+          placeholder="document:rfc-1#editor@user:ann"
+          [(ngModel)]="newRelationship"
+        />
+        <button [disabled]="!newRelationship">Add</button>
+      </form>
+      <ul class="rows scroll">
+        @for (relationship of relationships(); track relationship) {
+          <li>
+            <code>{{ relationship }}</code>
+            <button
+              class="quiet"
+              [attr.aria-label]="'Delete ' + relationship"
+              (click)="attempt(remove.bind(null, relationship))"
+            >
+              Delete
+            </button>
+          </li>
+        } @empty {
+          <li class="hint">No relationships on this type.</li>
+        }
+      </ul>
+      @if (truncated()) {
+        <p class="hint">Showing the first 200.</p>
+      }
+    </section>
+
+    <section>
+      <div class="heading">
+        <h2>Schema</h2>
+        <button
+          [disabled]="diagnostics().length > 0 || draft() === saved()"
+          (click)="attempt(saveSchema)"
+        >
+          Save
+        </button>
+      </div>
+      <textarea
+        aria-label="Schema source"
+        spellcheck="false"
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event)"
+      ></textarea>
+      <ul class="diagnostics" aria-live="polite">
+        @for (d of diagnostics(); track $index) {
+          <li>Line {{ d.line }}, column {{ d.column }}: {{ d.message }}</li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2>Changes</h2>
+      <ul class="rows scroll">
+        @for (event of events(); track event.token) {
+          @if (event.schemaChanged) {
+            <li><span>Schema updated</span></li>
+          }
+          @for (change of event.changes; track $index) {
+            <li>
+              <code [class.removed]="change.op === 'removed'">
+                {{ change.op === 'added' ? '+' : '−' }} {{ change.relationship }}
+              </code>
+            </li>
+          }
+        } @empty {
+          <li class="hint">Writes to this store show up here as they commit.</li>
+        }
+      </ul>
+    </section>
+  </main>
+} @else if (!message()) {
+  <p class="hint intro">Enter an API key to connect.</p>
+}

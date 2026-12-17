@@ -1,0 +1,54 @@
+# Patient records: access needs both a care relationship and current training, and a patient can
+# block an individual. Shows intersections and recursion through an organisation tree.
+schema: |
+  type user {}
+
+  type unit {
+    relation parent: unit
+    relation staff: user
+    relation auditor: user
+
+    permission work = staff
+    permission audit = auditor + parent->audit
+  }
+
+  type program {
+    relation trained: user
+  }
+
+  type record {
+    relation patient: user
+    relation unit: unit
+    relation privacy: program
+    relation blocked: user
+
+    permission treat = (unit->work & privacy->trained) - blocked
+    permission read = patient + treat + unit->audit
+  }
+
+relationships:
+  - unit:cardiology#parent@unit:hospital
+  - unit:hospital#auditor@user:ivy
+  - unit:cardiology#staff@user:jon
+  - unit:cardiology#staff@user:kim
+  - unit:cardiology#staff@user:lee
+  - program:privacy-2026#trained@user:jon
+  - program:privacy-2026#trained@user:lee
+  - record:r1#patient@user:max
+  - record:r1#unit@unit:cardiology
+  - record:r1#privacy@program:privacy-2026
+  - record:r1#blocked@user:lee
+
+assertions:
+  - subject: user:jon
+    can: [record:r1#treat, record:r1#read]
+  - subject: user:kim # on staff, but training has lapsed
+    cannot: [record:r1#treat, record:r1#read]
+  - subject: user:lee # trained staff, but blocked by the patient
+    cannot: [record:r1#read]
+  - subject: user:max
+    can: [record:r1#read]
+    cannot: [record:r1#treat]
+  - subject: user:ivy # auditor of the parent unit
+    can: [record:r1#read]
+    cannot: [record:r1#treat]

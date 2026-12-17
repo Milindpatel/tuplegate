@@ -1,0 +1,61 @@
+# Google-Drive-style sharing: nested groups, folder inheritance, public links and bans.
+schema: |
+  type user {}
+
+  type group {
+    relation member: user | group#member
+  }
+
+  type folder {
+    relation parent: folder
+    relation owner: user
+    relation viewer: user | user:* | group#member
+
+    permission edit = owner + parent->edit
+    permission view = viewer + edit + parent->view
+  }
+
+  type document {
+    relation folder: folder
+    relation editor: user | group#member
+    relation commenter: user | group#member
+    relation banned: user | group#member
+
+    permission edit = (editor + folder->edit) - banned
+    permission comment = (commenter + edit) - banned
+    permission view = (comment + folder->view) - banned
+  }
+
+relationships:
+  - group:platform#member@user:ann
+  - group:platform#member@user:bob
+  - group:engineering#member@group:platform#member
+  - group:engineering#member@user:cho
+  - folder:company#owner@user:dee
+  - folder:company#viewer@group:engineering#member
+  - folder:specs#parent@folder:company
+  - folder:public#viewer@user:*
+  - document:rfc-1#folder@folder:specs
+  - document:rfc-1#editor@group:platform#member
+  - document:rfc-1#banned@user:bob
+  - document:handbook#folder@folder:public
+  - document:handbook#commenter@user:cho
+
+assertions:
+  - subject: user:ann
+    can: [document:rfc-1#edit, document:rfc-1#view, document:handbook#view]
+    cannot: [document:handbook#edit]
+  - subject: user:bob
+    can: [folder:specs#view]
+    cannot: [document:rfc-1#edit, document:rfc-1#view]
+  - subject: user:cho
+    can: [document:rfc-1#view, document:handbook#comment]
+    cannot: [document:rfc-1#comment]
+  - subject: user:dee
+    can: [folder:specs#edit, document:rfc-1#edit]
+  - subject: user:stranger
+    can: [document:handbook#view]
+    cannot: [document:rfc-1#view, folder:company#view]
+  - subject: group:engineering#member
+    can: [document:rfc-1#view]
+    cannot: [document:rfc-1#edit]

@@ -1,0 +1,36 @@
+header { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--line); background: var(--panel); }
+h1 { margin: 0; font: 600 1.15rem var(--mono); letter-spacing: -0.03em; }
+h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+label { display: flex; gap: 0.5rem; align-items: center; color: var(--muted); }
+.key { display: flex; gap: 0.5rem; margin-left: auto; }
+.status { color: var(--muted); }
+.status::before { content: ''; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.4rem; border-radius: 50%; background: var(--muted); }
+.status.live::before { background: var(--yes); }
+.message { margin: 1rem 1.5rem 0; padding: 0.75rem 1rem; border: 1px solid var(--no); border-radius: 6px; color: var(--no); white-space: pre-wrap; }
+main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; padding: 1rem 1.5rem 1.5rem; }
+section { display: flex; flex-direction: column; gap: 0.75rem; min-height: 21rem; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.heading { display: flex; justify-content: space-between; align-items: center; }
+.check form { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 0.75rem; align-items: end; }
+.check label { flex-direction: column; align-items: stretch; gap: 0.25rem; }
+.verdict { display: flex; gap: 0.75rem; align-items: baseline; margin: 0; font-size: 1.5rem; font-weight: 600; color: var(--no); }
+.verdict.yes { color: var(--yes); }
+.verdict small { font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.scroll { max-height: 24rem; overflow: auto; }
+.add { display: flex; gap: 0.5rem; }
+.add input { flex: 1; min-width: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+.rows li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line); }
+.rows code { overflow-wrap: anywhere; }
+.removed { color: var(--muted); text-decoration: line-through; }
+textarea { flex: 1; min-height: 22rem; resize: vertical; font: 0.85rem/1.55 var(--mono); }
+.diagnostics { color: var(--no); font-size: 0.875rem; }
+.hint { margin: 0; color: var(--muted); }
+.intro { padding: 3rem 1.5rem; }
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .key { margin-left: 0; width: 100%; }
+  .key label { flex: 1; }
+  .check form { grid-template-columns: 1fr; }
+}
+.key label { min-width: 0; white-space: nowrap; }
+.key input { min-width: 0; width: 100%; }

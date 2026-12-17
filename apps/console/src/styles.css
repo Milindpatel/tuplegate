@@ -1,0 +1,22 @@
+:root {
+  color-scheme: light dark;
+  --sans: system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+  --ground: light-dark(#f1f3f6, #11151b);
+  --panel: light-dark(#ffffff, #191f28);
+  --ink: light-dark(#17202c, #e4e9f0);
+  --muted: light-dark(#5b6878, #93a0b1);
+  --line: light-dark(#d8dee6, #2b3441);
+  --accent: light-dark(#2348b8, #8fabff);
+  --yes: light-dark(#0b7a4b, #4fcf95);
+  --no: light-dark(#b3261e, #ff9389);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 0.95rem/1.5 var(--sans); }
+code { font: 0.85rem var(--mono); }
+input, select, textarea, button { padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 5px; background: var(--ground); color: var(--ink); font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { border-color: var(--accent); background: var(--accent); color: var(--panel); }
+button.quiet { border-color: transparent; background: none; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
