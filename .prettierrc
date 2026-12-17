@@ -1,0 +1,5 @@
+{
+  "singleQuote": true,
+  "printWidth": 100,
+  "overrides": [{ "files": "apps/console/src/app/*.html", "options": { "parser": "angular" } }]
+}

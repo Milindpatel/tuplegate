@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tuplegate
+      POSTGRES_PASSWORD: tuplegate
+      POSTGRES_DB: tuplegate
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['postgres:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tuplegate']
+      interval: 2s
+      retries: 30
+
+  server:
+    build: .
+    environment:
+      DATABASE_URL: postgres://tuplegate:tuplegate@postgres:5432/tuplegate
+      TUPLEGATE_API_KEYS: dev:admin:local-development-key
+      TUPLEGATE_TOKEN_SECRET: local-development-secret
+    ports: ['127.0.0.1:8080:8080']
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/healthz']
+      interval: 2s
+      retries: 30
+
+  # Loads the example store once, then exits.
+  seed:
+    build: .
+    environment:
+      TUPLEGATE_API_KEY: local-development-key
+    command:
+      - node
+      - packages/cli/dist/main.js
+      - push
+      - examples/documents.yaml
+      - --store=documents
+      - --url=http://server:8080
+    depends_on:
+      server: { condition: service_healthy }
+
+volumes:
+  postgres:

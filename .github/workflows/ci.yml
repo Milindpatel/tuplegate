@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:policies
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - name: Check a permission in the seeded store
+        run: |
+          docker compose wait seed || true
+          curl --fail --silent --show-error localhost:8080/v1/stores/documents/check \
+            -H 'authorization: Bearer local-development-key' \
+            -H 'content-type: application/json' \
+            -d '{"subject":"user:ann","target":"document:rfc-1#edit"}' | tee /dev/stderr | grep '"allowed":true'
+      - if: failure()
+        run: docker compose logs
